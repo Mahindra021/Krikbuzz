@@ -5,22 +5,92 @@
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f5f7f6;
-    color: #172b27;
+    background-color: #f5f7fa;
+    color: #0f1d2e;
+    scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
   }
 
+  /* Show strong focus outline strictly for keyboard navigation, not mouse clicks. */
+  :focus {
+    outline: none;
+  }
+
   :focus-visible {
-    outline: 2px solid #176b52;
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.font-display-num {
+  font-family: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.broadcast-grid {
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(8, 127, 91, 0.24), transparent 44%),
+    radial-gradient(circle at 12% 85%, rgba(244, 185, 66, 0.1), transparent 42%),
+    linear-gradient(135deg, #101d2e 0%, #14253b 55%, #0c1826 100%);
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@keyframes scorePulse {
+  0% {
+    transform: scale(1);
+    color: #f4b942;
+  }
+  40% {
+    transform: scale(1.03);
+    color: #f4b942;
+  }
+  100% {
+    transform: scale(1);
+    color: #ffffff;
+  }
+}
+
+@keyframes eventFlashIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-score-pulse {
+  animation: scorePulse 0.65s ease-out;
+}
+
+.animate-event-flash {
+  animation: eventFlashIn 0.3s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
