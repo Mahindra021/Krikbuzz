@@ -1,7 +1,7 @@
 import WebSocket from 'ws';
 
-const TARGET_WS_URL = process.env.LOAD_WS_URL || 'ws://127.0.0.1:5000/ws';
-const TARGET_API_URL = process.env.LOAD_API_URL || 'http://127.0.0.1:5000';
+const TARGET_WS_URL = process.env.LOAD_WS_URL || 'ws://127.0.0.1:5001/ws';
+const TARGET_API_URL = process.env.LOAD_API_URL || 'http://127.0.0.1:5001';
 const MATCH_ID = process.env.LOAD_MATCH_ID || 'demo';
 const CLIENT_COUNT = Number.parseInt(process.env.LOAD_CLIENTS || '50', 10);
 const EXPECTED_LIVE_BALLS = Number.parseInt(process.env.LOAD_BALLS || '3', 10);
