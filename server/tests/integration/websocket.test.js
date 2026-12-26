@@ -10,6 +10,7 @@ import { Ball } from '../../src/models/Ball.js';
 import { wsHub } from '../../src/websocket/wsHub.js';
 import { matchSimulator } from '../../src/simulator/matchSimulator.js';
 import { clearCustomAIProvider, setCustomAIProvider } from '../../src/services/ai/aiProvider.js';
+import { commentaryQueue } from '../../src/services/ai/commentaryQueue.js';
 
 const TEST_DB_URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/krikbuzz_test_ws';
 let server;
@@ -56,6 +57,7 @@ before(async () => {
 });
 
 after(async () => {
+  commentaryQueue.stop();
   clearCustomAIProvider();
   wsHub.close();
   if (server) await new Promise((resolve) => server.close(resolve));

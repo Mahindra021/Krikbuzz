@@ -34,6 +34,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
     name: user.name,
     email: user.email,
     role: user.role,
+    createdAt: user.createdAt || null,
   };
   next();
 });

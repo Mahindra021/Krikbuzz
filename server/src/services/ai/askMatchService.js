@@ -40,6 +40,12 @@ function detectIntent(question) {
   if (/(boundar|fours)/.test(q)) {
     return 'boundaries';
   }
+  if (/(partnership|stand together|current stand)/.test(q)) {
+    return 'partnership';
+  }
+  if (/(scoring rate changed|momentum|rate trend|powerplay)/.test(q)) {
+    return 'run_rate_trend';
+  }
   if (/(run rate|scoring rate|crr|rrr)/.test(q)) {
     return 'run_rate';
   }
@@ -107,6 +113,18 @@ function buildVerifiedFact(intent, analytics) {
       const { fours, sixes, total } = analytics.boundaries;
       return `There have been ${total} boundaries so far in this match cycle: ${fours} fours and ${sixes} sixes.`;
     }
+    case 'partnership': {
+      const p = sb.partnership || { runs: 0, balls: 0 };
+      const b1 = sb.currentBatter?.name || 'Batter 1';
+      const b2 = sb.nonStriker?.name || 'Batter 2';
+      return `The current partnership between ${b1} and ${b2} is ${p.runs} run${p.runs === 1 ? '' : 's'} off ${p.balls} legal ball${p.balls === 1 ? '' : 's'} (as of seq #${sb.lastSeq}).`;
+    }
+    case 'run_rate_trend': {
+      const pulse = analytics.pulse || {};
+      const pp = (analytics.phaseStats || []).find((p) => p.key === 'powerplay');
+      const ppText = pp && pp.legalBalls > 0 ? `Powerplay run rate was ${pp.runRate} (${pp.runs}/${pp.wickets}). ` : '';
+      return `${ppText}Overall current run rate is ${sb.runRate}, while the last ${pulse.oversSampled || 0} overs have gone at ${pulse.recentRunRate || 0} (${pulse.recentRuns || 0} runs, ${pulse.recentWickets || 0} wicket(s)).`;
+    }
     case 'run_rate': {
       const base = `The current run rate is ${sb.runRate} (${sb.score}/${sb.wickets} in ${sb.displayOvers} overs).`;
       if (sb.requiredRunRate !== null) {
@@ -150,7 +168,8 @@ export function getSuggestedQuestions(scoreboard) {
     'What is the current score?',
     'Who is the best-performing bowler?',
     'What happened in the previous over?',
-    'How many boundaries have been scored?',
+    'What is the current partnership?',
+    'How has the scoring rate changed?',
   ];
   if (scoreboard?.currentInnings === 2 && scoreboard?.target) {
     suggestions.splice(2, 0, 'How many runs are required to win?');

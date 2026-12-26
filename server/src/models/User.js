@@ -40,6 +40,7 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     name: this.name,
     email: this.email,
     role: this.role,
+    createdAt: this.createdAt || null,
   };
 };
 

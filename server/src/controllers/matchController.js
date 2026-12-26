@@ -68,7 +68,7 @@ export const getMatchDetail = asyncHandler(async (req, res) => {
     .lean();
 
   const analytics = computeMatchAnalytics(match, cycleBalls);
-  const recentBalls = cycleBalls.slice(-30).reverse();
+  const recentBalls = cycleBalls.slice(-60).reverse();
 
   res.json({
     match: {
