@@ -35,5 +35,6 @@ LOAD_WS_URL=wss://your-domain/ws LOAD_API_URL=https://your-domain LOAD_CLIENTS=5
 
 ## Notes
 
+- In local development, `PORT` defaults to `5001` to avoid conflicting with macOS AirPlay Receiver on port `5000`. In production hosting (Render, Railway, Fly.io, etc.), the platform injects `PORT` automatically and the server binds to it.
 - Do **not** commit `.env`, API keys, or MongoDB credentials.
 - Run `npm run seed` once after first deploy to create the admin account safely from environment variables.

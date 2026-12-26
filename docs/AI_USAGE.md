@@ -15,6 +15,7 @@ This log accurately documents both AI-assisted development and runtime AI integr
   1. Corrected relative import path in `server/src/services/cricket/scoringEngine.js` (`../../constants/cricket.js`).
   2. Fixed Mongoose stripping empty `overRuns: {}` inside `Mixed` field `inningsState` by adding `{ minimize: false }` to `server/src/models/Match.js` and defensive initialization in `scoringEngine.js`. Caught by the real MongoDB contract test suite.
   3. Tightened production CORS callback in `server/src/app.js` to reject non-allowlisted origins.
+  4. Resolved macOS `EADDRINUSE` conflict on port `5000` (occupied by `ControlCe` / AirPlay Receiver) by switching default dev port to `5001`, reading `PORT` dynamically in `client/vite.config.js`, attaching an `'error'` listener to `WebSocketServer`, moving simulator startup strictly after successful `server.listen()`, updating `scripts/dev.mjs` for clean process-group shutdown, and adding backend error/retry states on `HomePage.jsx` and `MatchCentrePage.jsx`.
 
 ## 3. Runtime AI Provider Usage
 

@@ -39,9 +39,19 @@ Built for **AccioJob's India AI Open 2026 — Round 2 (Full Stack Developer, Bui
    ```bash
    npm run seed
    ```
-4. **Start development servers** (Express on `:5000`, Vite proxy on `:5173`):
+4. **Start development servers** (Express + WebSocket on `:5001`, Vite proxy on `:5173`):
    ```bash
    npm run dev
+   ```
+   > **Note (macOS):** Port `5001` is used by default in local development because macOS AirPlay Receiver occupies port `5000`. Override `PORT` in your root `.env` file if needed — Vite automatically proxies `/api` and `/ws` to match.
+
+   You can also start each process independently:
+   ```bash
+   # Backend (http://localhost:5001, ws://localhost:5001/ws)
+   cd server && npm run dev
+
+   # Frontend (http://localhost:5173)
+   cd client && npm run dev
    ```
 5. **Production build & start** (single-domain serving React + API + WebSocket):
    ```bash
