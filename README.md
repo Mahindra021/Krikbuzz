@@ -15,7 +15,10 @@ Built for **AccioJob's India AI Open 2026 — Round 2 (Full Stack Developer, Bui
   - **Asynchronous Ball Commentary**: Runs outside the live delivery pipeline with bounded concurrency, batching, timeout/retry, and honest status tracking (`ai` / `pending` / `fallback`).
   - **Ask the Match**: Deterministic backend statistics paired with constrained AI phrasing, prompt-injection guardrails, and refusal for unrelated questions.
   - **AI Innings Summary**: 3-point verified summary generated asynchronously at the end of each innings.
-- **Editorial Sports UI & Extras**: Light-first responsive React interface with Match Pulse (Recharts over-by-over chart), interactive Over Explorer, Match Moments highlights, Voice Ask the Match (Speech Recognition API), connection recovery banner, and offline PWA shell/scorecard snapshot.
+- **Editorial Sports UI & Extras**:
+  - Broadcast-inspired **Midnight Navy + Stadium Green + Victory Gold** design system with `Barlow Condensed` scoreboard typography and original SVG team crests (`MMV`, `BST`, `JRX`, `CMN`).
+  - Distinct **Guest Landing Page** (hero, live preview, How to Play, leaderboard preview, archive results) vs **Authenticated Fan Hub (`/dashboard`)** (rank, points progression curve, exact vs partial accuracy, streaks, recent predictions).
+  - Reorganized **Match Centre** with sticky tabs (`Live`, `Scorecard`, `Commentary`, `Predictions`, `Fan Zone`, `Ask the Match`, `Insights`), over-grouped delivery timeline, filterable commentary, **Worm Chart**, **Phase Breakdown** (Powerplay/Middle/Death), **Run Source Split**, **Historical Over Replay**, **Match Moments**, Voice Ask the Match, and offline PWA shell.
 
 ## Tech Stack
 

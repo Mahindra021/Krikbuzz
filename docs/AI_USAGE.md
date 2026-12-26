@@ -16,6 +16,7 @@ This log accurately documents both AI-assisted development and runtime AI integr
   2. Fixed Mongoose stripping empty `overRuns: {}` inside `Mixed` field `inningsState` by adding `{ minimize: false }` to `server/src/models/Match.js` and defensive initialization in `scoringEngine.js`. Caught by the real MongoDB contract test suite.
   3. Tightened production CORS callback in `server/src/app.js` to reject non-allowlisted origins.
   4. Resolved macOS `EADDRINUSE` conflict on port `5000` (occupied by `ControlCe` / AirPlay Receiver) by switching default dev port to `5001`, reading `PORT` dynamically in `client/vite.config.js`, attaching an `'error'` listener to `WebSocketServer`, moving simulator startup strictly after successful `server.listen()`, updating `scripts/dev.mjs` for clean process-group shutdown, and adding backend error/retry states on `HomePage.jsx` and `MatchCentrePage.jsx`.
+  5. Completed full UI/UX redesign (`Midnight Navy #101D2E` + `Stadium Green #087F5B` + `Victory Gold #F4B942` + `Barlow Condensed` typography), original team SVG crests, distinct guest landing page vs personalized authenticated Fan Hub (`/dashboard`), broadcast scoreboard with innings-aware chase equation & subtle score pulse, over-grouped delivery timeline, filterable commentary, podium leaderboard, smart-scrolling Fan Zone chat, conversational Ask the Match assistant, Worm chart, Phase breakdown, Historical Over Replay, and branded split login/signup pages.
 
 ## 3. Runtime AI Provider Usage
 
