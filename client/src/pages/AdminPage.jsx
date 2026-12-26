@@ -28,10 +28,7 @@ export default function AdminPage() {
   const handleSimulate = async (outcome = '') => {
     setSimulating(true);
     try {
-      const res = await api.post(
-        '/matches/demo/simulate',
-        outcome ? { outcome } : {},
-      );
+      const res = await api.post('/matches/demo/simulate', outcome ? { outcome } : {});
       toast.success(
         `Simulated seq #${res.data.ball.seq}: ${res.data.ball.deliveryType.toUpperCase()}`,
       );
@@ -44,72 +41,72 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <section className="broadcast-grid text-white rounded-xl border border-navy-line shadow-broadcast p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-pitch mb-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold mb-1">
             <Shield className="w-4 h-4" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Admin Console</span>
+            Admin Diagnostics
           </div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">
+          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">
             Match Simulator Control
           </h1>
         </div>
         <button
           type="button"
           onClick={loadStatus}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-line bg-surface text-xs font-semibold hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          Refresh
+          Refresh Status
         </button>
-      </div>
+      </section>
 
       {loading || !status ? (
-        <div className="bg-surface border border-line rounded-lg p-8 text-sm text-ink-muted">
+        <div className="bg-surface border border-line rounded-xl p-8 text-sm text-ink-muted shadow-card">
           Loading system status…
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-surface border border-line rounded-lg p-4">
-              <div className="text-xs text-ink-muted">Simulator</div>
-              <div className="text-lg font-bold text-ink mt-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
+              <div className="text-[11px] font-bold uppercase text-ink-muted">Simulator</div>
+              <div className="font-display text-2xl font-extrabold text-navy mt-1">
                 {status.simulator?.running ? 'Running' : 'Stopped'}
               </div>
               <div className="text-[11px] text-ink-muted tabular-nums">
                 {status.simulator?.intervalMs}ms · {status.simulator?.ticksCount} ticks
               </div>
             </div>
-            <div className="bg-surface border border-line rounded-lg p-4">
-              <div className="text-xs text-ink-muted">Current Match</div>
-              <div className="text-lg font-bold text-pitch-deep mt-0.5 tabular-nums">
+            <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
+              <div className="text-[11px] font-bold uppercase text-ink-muted">Current Match</div>
+              <div className="font-display-num text-2xl font-extrabold text-stadium mt-1">
                 Seq #{status.match?.lastSeq ?? 0}
               </div>
               <div className="text-[11px] text-ink-muted">
                 Cycle {status.match?.cycleNumber} · Inn {status.match?.currentInnings}
               </div>
             </div>
-            <div className="bg-surface border border-line rounded-lg p-4">
-              <div className="text-xs text-ink-muted">Database / WS</div>
-              <div className="text-lg font-bold text-ink mt-0.5 capitalize">
+            <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
+              <div className="text-[11px] font-bold uppercase text-ink-muted">Database / WS</div>
+              <div className="font-display text-2xl font-extrabold text-navy mt-1 capitalize">
                 {status.database?.state}
               </div>
               <div className="text-[11px] text-ink-muted tabular-nums">
                 {status.wsClients} connected WS clients
               </div>
             </div>
-            <div className="bg-surface border border-line rounded-lg p-4">
-              <div className="text-xs text-ink-muted">AI Provider</div>
-              <div className="text-lg font-bold text-ink mt-0.5 capitalize">
+            <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
+              <div className="text-[11px] font-bold uppercase text-ink-muted">AI Provider</div>
+              <div className="font-display text-2xl font-extrabold text-electric mt-1 capitalize">
                 {status.ai?.provider}
               </div>
               <div className="text-[11px] text-ink-muted truncate">{status.ai?.model}</div>
             </div>
           </div>
 
-          <div className="bg-surface border border-line rounded-lg p-5 space-y-3">
-            <h2 className="font-display font-bold text-sm text-ink">
+          <div className="bg-surface border border-line rounded-xl p-5 shadow-card space-y-3">
+            <h2 className="font-display text-lg font-bold uppercase text-navy">
               Manual Delivery Trigger (Admin Only)
             </h2>
             <p className="text-xs text-ink-muted">
@@ -123,10 +120,10 @@ export default function AdminPage() {
                   type="button"
                   disabled={simulating}
                   onClick={() => handleSimulate(outcome)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold border transition-colors disabled:opacity-50 ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors disabled:opacity-50 ${
                     outcome === ''
-                      ? 'bg-pitch text-white border-pitch hover:bg-pitch-deep'
-                      : 'bg-surface text-ink border-line hover:bg-slate-50'
+                      ? 'bg-stadium text-white border-stadium hover:bg-stadium-deep'
+                      : 'bg-canvas text-navy border-line hover:bg-slate-200/70'
                   }`}
                 >
                   <Play className="w-3 h-3" />
@@ -137,29 +134,33 @@ export default function AdminPage() {
           </div>
 
           {status.commentaryStats && (
-            <div className="bg-surface border border-line rounded-lg p-5">
-              <h2 className="font-display font-bold text-sm text-ink mb-3">
+            <div className="bg-surface border border-line rounded-xl p-5 shadow-card">
+              <h2 className="font-display text-lg font-bold uppercase text-navy mb-3">
                 Commentary Pipeline Status
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center tabular-nums">
-                <div className="bg-slate-50 rounded p-3">
-                  <div className="text-lg font-bold">{status.commentaryStats.totalBalls}</div>
+                <div className="bg-canvas rounded-lg p-3">
+                  <div className="font-display-num text-3xl font-extrabold text-navy">
+                    {status.commentaryStats.totalBalls}
+                  </div>
                   <div className="text-[11px] text-ink-muted">Total Balls</div>
                 </div>
-                <div className="bg-pitch-soft rounded p-3">
-                  <div className="text-lg font-bold text-pitch-deep">
+                <div className="bg-electric-soft rounded-lg p-3">
+                  <div className="font-display-num text-3xl font-extrabold text-electric">
                     {status.commentaryStats.aiBalls}
                   </div>
                   <div className="text-[11px] text-ink-muted">AI Generated</div>
                 </div>
-                <div className="bg-amber-50 rounded p-3">
-                  <div className="text-lg font-bold text-amber-900">
+                <div className="bg-gold-soft rounded-lg p-3">
+                  <div className="font-display-num text-3xl font-extrabold text-gold-deep">
                     {status.commentaryStats.pendingBalls}
                   </div>
                   <div className="text-[11px] text-ink-muted">Pending</div>
                 </div>
-                <div className="bg-slate-100 rounded p-3">
-                  <div className="text-lg font-bold">{status.commentaryStats.fallbackBalls}</div>
+                <div className="bg-slate-100 rounded-lg p-3">
+                  <div className="font-display-num text-3xl font-extrabold text-slate-600">
+                    {status.commentaryStats.fallbackBalls}
+                  </div>
                   <div className="text-[11px] text-ink-muted">Fallback</div>
                 </div>
               </div>

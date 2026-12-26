@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Award } from 'lucide-react';
+import { Award, Radio, ClipboardList, MessageSquareText, Target, Users, Sparkles, BarChart3, ArrowRight } from 'lucide-react';
 import { api } from '../services/api.js';
 import {
   hydrateMatchDetail,
@@ -19,23 +19,32 @@ import MatchPulsePanel from '../components/match/MatchPulsePanel.jsx';
 import PredictionPanel from '../components/predictions/PredictionPanel.jsx';
 import FanChatPanel from '../components/chat/FanChatPanel.jsx';
 import AskMatchPanel from '../components/ai/AskMatchPanel.jsx';
+import Avatar from '../components/common/Avatar.jsx';
 
 const TABS = [
-  { id: 'live', label: 'Live' },
-  { id: 'scorecard', label: 'Scorecard' },
-  { id: 'commentary', label: 'Commentary' },
-  { id: 'predictions', label: 'Predictions' },
-  { id: 'fanzone', label: 'Fan Zone' },
-  { id: 'ask', label: 'Ask the Match' },
+  { id: 'live', label: 'Live', icon: Radio },
+  { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
+  { id: 'commentary', label: 'Commentary', icon: MessageSquareText },
+  { id: 'predictions', label: 'Predictions', icon: Target },
+  { id: 'fanzone', label: 'Fan Zone', icon: Users },
+  { id: 'ask', label: 'Ask the Match', icon: Sparkles },
+  { id: 'insights', label: 'Insights', icon: BarChart3 },
 ];
 
 export default function MatchCentrePage() {
   const { id = 'demo' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'live';
+  const paramTab = searchParams.get('tab') || 'live';
   const [activeTab, setActiveTab] = useState(
-    TABS.some((t) => t.id === initialTab) ? initialTab : 'live',
+    TABS.some((t) => t.id === paramTab) ? paramTab : 'live',
   );
+
+  useEffect(() => {
+    const nextTab = searchParams.get('tab') || 'live';
+    if (TABS.some((t) => t.id === nextTab)) {
+      setActiveTab(nextTab);
+    }
+  }, [searchParams]);
 
   const dispatch = useDispatch();
   const {
@@ -100,9 +109,9 @@ export default function MatchCentrePage() {
   if (loading && !scoreboard) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        <div className="h-44 bg-surface border border-line rounded-lg animate-pulse" />
-        <div className="h-12 bg-surface border border-line rounded-lg animate-pulse" />
-        <div className="h-96 bg-surface border border-line rounded-lg animate-pulse" />
+        <div className="h-52 bg-navy/10 border border-line rounded-xl animate-pulse" />
+        <div className="h-14 bg-surface border border-line rounded-xl animate-pulse" />
+        <div className="h-96 bg-surface border border-line rounded-xl animate-pulse" />
       </div>
     );
   }
@@ -110,13 +119,15 @@ export default function MatchCentrePage() {
   if (error && !scoreboard) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-        <div role="alert" className="bg-surface border border-red-200 rounded-lg p-8 space-y-3">
-          <h1 className="font-display font-bold text-lg text-ink">Unable to load match</h1>
+        <div role="alert" className="bg-surface border border-red-200 rounded-xl p-8 space-y-3 shadow-card">
+          <h1 className="font-display text-2xl font-bold uppercase text-navy">
+            Unable to load match
+          </h1>
           <p className="text-sm text-ink-muted">{error}</p>
           <button
             type="button"
             onClick={fetchAll}
-            className="px-4 py-2 rounded-md bg-pitch text-white text-sm font-semibold hover:bg-pitch-deep"
+            className="px-5 py-2.5 rounded-lg bg-stadium text-white text-sm font-bold hover:bg-stadium-deep"
           >
             Retry
           </button>
@@ -128,15 +139,17 @@ export default function MatchCentrePage() {
   if (!scoreboard) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-        <div className="bg-surface border border-line rounded-lg p-8 space-y-3">
-          <h1 className="font-display font-bold text-lg text-ink">No match data available</h1>
+        <div className="bg-surface border border-line rounded-xl p-8 space-y-3 shadow-card">
+          <h1 className="font-display text-2xl font-bold uppercase text-navy">
+            No match data available
+          </h1>
           <p className="text-sm text-ink-muted">
             The backend responded without scoreboard data for this match.
           </p>
           <button
             type="button"
             onClick={fetchAll}
-            className="px-4 py-2 rounded-md bg-pitch text-white text-sm font-semibold hover:bg-pitch-deep"
+            className="px-5 py-2.5 rounded-lg bg-stadium text-white text-sm font-bold hover:bg-stadium-deep"
           >
             Retry
           </button>
@@ -145,9 +158,11 @@ export default function MatchCentrePage() {
     );
   }
 
+  const latestBall = balls[0] || null;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-4">
-      <ScoreboardHeader scoreboard={scoreboard} />
+      <ScoreboardHeader scoreboard={scoreboard} latestBall={latestBall} />
       <RecentBallsStrip balls={balls} />
 
       {inningsSummaries.length > 0 && (
@@ -155,18 +170,18 @@ export default function MatchCentrePage() {
           {inningsSummaries.map((sum) => (
             <div
               key={`${sum.cycleId}-${sum.innings}`}
-              className="bg-surface border border-line rounded-lg p-4"
+              className="bg-surface border border-line rounded-xl p-4 shadow-card"
             >
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-amber-accent" aria-hidden="true" />
-                  <span className="font-display font-bold text-xs uppercase tracking-wide text-pitch-deep">
+                  <Award className="w-4 h-4 text-gold-deep" aria-hidden="true" />
+                  <span className="font-display text-sm font-bold uppercase tracking-wide text-navy">
                     Innings {sum.innings} Summary · {sum.battingTeam?.shortName} {sum.totalRuns}/
                     {sum.wickets}
                   </span>
                 </div>
-                <span className="text-[10px] text-ink-muted uppercase">
-                  {sum.status === 'ai' ? 'AI summary' : 'Verified summary'}
+                <span className="text-[10px] font-bold uppercase text-ink-muted">
+                  {sum.status === 'ai' ? 'AI Summary' : 'Verified'}
                 </span>
               </div>
               <ul className="space-y-1 text-xs text-ink list-disc list-inside">
@@ -179,80 +194,131 @@ export default function MatchCentrePage() {
         </div>
       )}
 
+      {/* Sticky Match Centre Navigation */}
       <div
         role="tablist"
         aria-label="Match centre sections"
-        className="flex items-center gap-1 overflow-x-auto border-b border-line bg-surface rounded-t-lg px-2 pt-2"
+        className="sticky top-16 z-30 flex items-center gap-1 overflow-x-auto subtle-scrollbar bg-surface border border-line rounded-xl px-2 py-1.5 shadow-card"
       >
-        {TABS.map((tab) => {
-          const active = activeTab === tab.id;
+        {TABS.map(({ id: tabId, label, icon: Icon }) => {
+          const active = activeTab === tabId;
           return (
             <button
-              key={tab.id}
+              key={tabId}
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => handleTabChange(tab.id)}
-              className={`px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
+              onClick={() => handleTabChange(tabId)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                 active
-                  ? 'border-pitch text-pitch-deep'
-                  : 'border-transparent text-ink-muted hover:text-ink'
+                  ? 'bg-navy text-white shadow-sm'
+                  : 'text-ink-muted hover:text-navy hover:bg-canvas'
               }`}
             >
-              {tab.label}
+              <Icon className={`w-3.5 h-3.5 ${active ? 'text-gold' : ''}`} aria-hidden="true" />
+              <span>{label}</span>
             </button>
           );
         })}
       </div>
 
+      {/* Live Overview — crisp, scannable, minimal vertical bloat */}
       {activeTab === 'live' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 space-y-4">
+          <div className="lg:col-span-8 space-y-5">
             <CommentaryFeed balls={balls} compact />
-            <MatchPulsePanel analytics={analytics} />
+            <div className="space-y-2">
+              <MatchPulsePanel analytics={analytics} compact />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('insights')}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-electric hover:underline"
+                >
+                  Open full Worm Chart, Phase Breakdown &amp; Replay
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="lg:col-span-4 space-y-4">
+
+          <div className="lg:col-span-4 space-y-5">
             <PredictionPanel matchId={id} scoreboard={scoreboard} />
             <FanChatPanel matchId={id} />
-            <AskMatchPanel matchId={id} suggestedQuestions={suggestedQuestions} />
+            <div className="bg-navy text-white rounded-xl p-4 border border-navy-line flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-gold inline-flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Ask the Match
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Instant grounded answers from live match data.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleTabChange('ask')}
+                className="px-3 py-1.5 rounded-md bg-gold text-navy text-xs font-bold hover:bg-amber-300 shrink-0"
+              >
+                Ask AI
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {activeTab === 'scorecard' && <ScorecardPanel match={activeMatch} />}
-      {activeTab === 'commentary' && <CommentaryFeed balls={balls} />}
+      {activeTab === 'scorecard' && <ScorecardPanel match={activeMatch} scoreboard={scoreboard} />}
+
+      {activeTab === 'commentary' && (
+        <div className="max-w-4xl">
+          <CommentaryFeed balls={balls} />
+        </div>
+      )}
+
       {activeTab === 'predictions' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5">
             <PredictionPanel matchId={id} scoreboard={scoreboard} />
           </div>
-          <div className="lg:col-span-7 bg-surface border border-line rounded-lg overflow-hidden">
-            <div className="px-4 py-3 border-b border-line">
-              <h2 className="font-display font-bold text-sm text-ink">Leaderboard Preview</h2>
+          <div className="lg:col-span-7 bg-surface border border-line rounded-xl shadow-card overflow-hidden">
+            <div className="px-5 py-3.5 bg-canvas border-b border-line flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold uppercase text-navy">
+                Leaderboard Preview
+              </h2>
+              <Link to="/leaderboard" className="text-xs font-bold text-electric hover:underline">
+                Full board →
+              </Link>
             </div>
             {leaderboard.length === 0 ? (
-              <p className="p-6 text-xs text-ink-muted text-center">
+              <p className="p-8 text-xs text-ink-muted text-center">
                 Rankings appear once the first predicted over completes.
               </p>
             ) : (
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 text-[11px] uppercase text-ink-muted border-b border-line">
                   <tr>
-                    <th className="py-2 px-4">Rank</th>
-                    <th className="py-2 px-4">Fan</th>
-                    <th className="py-2 px-4 text-right">Pts</th>
-                    <th className="py-2 px-4 text-right">Acc</th>
+                    <th className="py-2.5 px-5">Rank</th>
+                    <th className="py-2.5 px-4">Fan</th>
+                    <th className="py-2.5 px-4 text-right">Pts</th>
+                    <th className="py-2.5 px-5 text-right">Acc</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {leaderboard.slice(0, 10).map((row) => (
-                    <tr key={row.userId}>
-                      <td className="py-2 px-4 font-bold tabular-nums">#{row.rank}</td>
-                      <td className="py-2 px-4 font-medium">{row.name}</td>
-                      <td className="py-2 px-4 text-right font-bold text-pitch-deep tabular-nums">
+                    <tr key={row.userId} className="hover:bg-canvas/60">
+                      <td className="py-2.5 px-5 font-display-num text-lg font-extrabold text-navy">
+                        #{row.rank}
+                      </td>
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center gap-2">
+                          <Avatar name={row.name} size="sm" highlight={row.rank === 1} />
+                          <span className="font-semibold text-navy">{row.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-display-num text-lg font-extrabold text-stadium tabular-nums">
                         {row.totalPoints}
                       </td>
-                      <td className="py-2 px-4 text-right text-ink-muted tabular-nums">
+                      <td className="py-2.5 px-5 text-right text-ink-muted tabular-nums">
                         {row.accuracy}%
                       </td>
                     </tr>
@@ -263,16 +329,20 @@ export default function MatchCentrePage() {
           </div>
         </div>
       )}
+
       {activeTab === 'fanzone' && (
         <div className="max-w-3xl">
-          <FanChatPanel matchId={id} />
+          <FanChatPanel matchId={id} tall />
         </div>
       )}
+
       {activeTab === 'ask' && (
         <div className="max-w-3xl">
-          <AskMatchPanel matchId={id} suggestedQuestions={suggestedQuestions} />
+          <AskMatchPanel matchId={id} suggestedQuestions={suggestedQuestions} tall />
         </div>
       )}
+
+      {activeTab === 'insights' && <MatchPulsePanel analytics={analytics} />}
     </div>
   );
 }
