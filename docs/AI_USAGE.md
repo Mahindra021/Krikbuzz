@@ -1,0 +1,29 @@
+# AI Usage Log
+
+This log accurately documents both AI-assisted development and runtime AI integration in Krikbuzz Live.
+
+## 1. AI Development Tools Used
+
+- **Antigravity (AI Coding Assistant)** — Assisted with architecture scaffolding, backend/frontend implementation, test authoring, debugging, and documentation drafting.
+
+## 2. Key Areas Assisted & Reviewed
+
+- **Scaffolding & Config**: Root npm workspaces, Express app factory, Vite/Tailwind setup, ESLint configuration, `render.yaml`.
+- **Backend Core**: Mongoose models, pure T20 cricket scoring engine, serialized match simulator, native `ws` hub with high-water-mark replay, prediction locking/settlement, chat rate limiter, AI service layer.
+- **Frontend UI**: Redux Toolkit store, `useMatchStream` reconnect hook, editorial light-first components (Scoreboard, Commentary, Scorecard, Match Pulse Recharts chart, Over Explorer, Predictions, Chat, Ask the Match, Admin console).
+- **Bugs Caught & Fixed During Testing**:
+  1. Corrected relative import path in `server/src/services/cricket/scoringEngine.js` (`../../constants/cricket.js`).
+  2. Fixed Mongoose stripping empty `overRuns: {}` inside `Mixed` field `inningsState` by adding `{ minimize: false }` to `server/src/models/Match.js` and defensive initialization in `scoringEngine.js`. Caught by the real MongoDB contract test suite.
+  3. Tightened production CORS callback in `server/src/app.js` to reject non-allowlisted origins.
+
+## 3. Runtime AI Provider Usage
+
+- **SDK:** `@google/generative-ai` (Google Gemini API)
+- **Model:** Configurable via `GEMINI_MODEL` (default `gemini-2.0-flash`)
+- **Features using AI at runtime:**
+  1. `commentaryQueue.js` — Batched asynchronous single-line ball commentary strictly grounded in delivery payload.
+  2. `moderationService.js` — Structured JSON chat moderation allowing cricket banter while blocking abuse/harassment/threats.
+  3. `askMatchService.js` — Natural phrasing of deterministic server-computed statistics with numeric verification check.
+  4. `inningsSummaryService.js` — Three-highlight innings summaries.
+- **Fallback Behavior:** When `GEMINI_API_KEY` is absent, timed out, or rate-limited, features degrade honestly to deterministic fallback logic (`commentaryStatus: "fallback"`, `source: "deterministic"` or `"fallback"`). Automated tests inject a clearly labeled `test-mock` provider.
+- **Quota Note:** At 1 delivery every 3 seconds (~28,800/day), Gemini free-tier quotas cannot process every ball individually; batching and fallback status tracking keep live scores fast and accurate.
