@@ -51,6 +51,8 @@ export default function MatchCentrePage() {
   } = useSelector((state) => state.match);
 
   const fetchAll = useCallback(async () => {
+    dispatch(setMatchLoading(true));
+    dispatch(setMatchError(null));
     try {
       const [detailRes, chatRes, lbRes] = await Promise.all([
         api.get(`/matches/${encodeURIComponent(id)}`),
@@ -65,7 +67,10 @@ export default function MatchCentrePage() {
       if (cached?.data && id === 'demo') {
         dispatch(hydrateMatchDetail({ ...cached.data, isOfflineSnapshot: true }));
       } else {
-        dispatch(setMatchError(err?.response?.data?.error || 'Unable to load match data.'));
+        const message =
+          err?.response?.data?.error ||
+          'Cannot reach the Krikbuzz Live backend. Ensure the server is running and try again.';
+        dispatch(setMatchError(message));
       }
     } finally {
       dispatch(setMatchLoading(false));
@@ -73,9 +78,8 @@ export default function MatchCentrePage() {
   }, [dispatch, id]);
 
   useEffect(() => {
-    dispatch(setMatchLoading(true));
     fetchAll();
-  }, [dispatch, fetchAll]);
+  }, [fetchAll]);
 
   useEffect(() => {
     const refreshHandler = () => {
@@ -106,9 +110,29 @@ export default function MatchCentrePage() {
   if (error && !scoreboard) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-        <div className="bg-surface border border-line rounded-lg p-8 space-y-3">
+        <div role="alert" className="bg-surface border border-red-200 rounded-lg p-8 space-y-3">
           <h1 className="font-display font-bold text-lg text-ink">Unable to load match</h1>
           <p className="text-sm text-ink-muted">{error}</p>
+          <button
+            type="button"
+            onClick={fetchAll}
+            className="px-4 py-2 rounded-md bg-pitch text-white text-sm font-semibold hover:bg-pitch-deep"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!scoreboard) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12 text-center">
+        <div className="bg-surface border border-line rounded-lg p-8 space-y-3">
+          <h1 className="font-display font-bold text-lg text-ink">No match data available</h1>
+          <p className="text-sm text-ink-muted">
+            The backend responded without scoreboard data for this match.
+          </p>
           <button
             type="button"
             onClick={fetchAll}

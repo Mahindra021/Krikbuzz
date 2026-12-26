@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -8,6 +8,8 @@ import matchReducer from '../src/features/matches/matchSlice.js';
 import ScoreboardHeader from '../src/components/match/ScoreboardHeader.jsx';
 import PredictionPanel from '../src/components/predictions/PredictionPanel.jsx';
 import BallChip from '../src/components/common/BallChip.jsx';
+import HomePage from '../src/pages/HomePage.jsx';
+import { api } from '../src/services/api.js';
 
 function renderWithStore(ui, preloadedState = {}) {
   const store = configureStore({
@@ -80,5 +82,16 @@ describe('Core match centre components', () => {
   it('renders outcome chip labels accurately', () => {
     render(<BallChip ball={{ isWicket: true, deliveryType: 'wicket' }} />);
     expect(screen.getByText('W')).toBeInTheDocument();
+  });
+
+  it('shows unreachable error and retry button on HomePage when backend fails', async () => {
+    const spy = vi.spyOn(api, 'get').mockRejectedValueOnce(new Error('Network Error'));
+    renderWithStore(<HomePage />);
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getByText(/Live match feed is currently unreachable/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Retry/i })).toBeInTheDocument();
+    });
+    spy.mockRestore();
   });
 });
