@@ -21,6 +21,13 @@ class MatchWebSocketHub {
       maxPayload: 32 * 1024,
     });
 
+    // Listen for errors forwarded from the underlying HTTP server (e.g., EADDRINUSE)
+    // so they are handled by server startup instead of crashing as unhandled events.
+    this.wss.on('error', (err) => {
+      if (err?.code === 'EADDRINUSE' || err?.code === 'EACCES') return;
+      console.error('[ws] WebSocket server error:', err.message);
+    });
+
     this.wss.on('connection', (ws, req) => {
       this.handleConnection(ws, req).catch((err) => {
         console.error('[ws] Connection setup error:', err.message);

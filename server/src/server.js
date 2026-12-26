@@ -1,47 +1,113 @@
 import http from 'node:http';
 import { createApp } from './app.js';
-import { connectDatabase, disconnectDatabase } from './config/db.js';
+import { connectDatabase, disconnectDatabase, getDatabaseStatus } from './config/db.js';
 import { env, validateEnv } from './config/env.js';
 import { wsHub } from './websocket/wsHub.js';
 import { matchSimulator } from './simulator/matchSimulator.js';
 import { commentaryQueue } from './services/ai/commentaryQueue.js';
+import { getAIStatus } from './services/ai/aiProvider.js';
+
+function listenOnPort(server, port) {
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      resolve();
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port);
+  });
+}
 
 async function start() {
   validateEnv();
   await connectDatabase();
+  const dbStatus = getDatabaseStatus();
+
+  await matchSimulator.ensureDemoMatch();
 
   const app = createApp();
   const server = http.createServer(app);
   wsHub.attach(server);
 
-  await matchSimulator.ensureDemoMatch();
-  await commentaryQueue.recoverPending('demo');
+  let isShuttingDown = false;
+  const shutdown = async (signal, exitCode = 0) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`[krikbuzz] ${signal} received, shutting down gracefully...`);
+    matchSimulator.stop();
+    commentaryQueue.stop();
+    wsHub.close();
+
+    const forceExitTimer = setTimeout(() => {
+      process.exit(exitCode || 1);
+    }, 10000);
+    forceExitTimer.unref?.();
+
+    const finalize = async () => {
+      try {
+        await disconnectDatabase();
+      } finally {
+        clearTimeout(forceExitTimer);
+        process.exit(exitCode);
+      }
+    };
+
+    if (server.listening) {
+      server.close(() => {
+        finalize();
+      });
+    } else {
+      await finalize();
+    }
+  };
+
+  try {
+    await listenOnPort(server, env.port);
+  } catch (err) {
+    wsHub.close();
+    await disconnectDatabase();
+
+    if (err?.code === 'EADDRINUSE') {
+      console.error(
+        `[krikbuzz] Port ${env.port} is already in use. Stop the conflicting process or set a different PORT in your root .env file (for example, PORT=5002).`,
+      );
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  server.on('error', (err) => {
+    console.error('[krikbuzz] HTTP server error:', err.message);
+  });
 
   if (env.simulatorEnabled) {
     await matchSimulator.start(env.simulatorIntervalMs);
   }
 
-  server.listen(env.port, () => {
-    console.log(`[krikbuzz] Server listening on port ${env.port} (${env.nodeEnv})`);
-  });
+  await commentaryQueue.recoverPending('demo');
 
-  const shutdown = async (signal) => {
-    console.log(`[krikbuzz] ${signal} received, shutting down gracefully...`);
-    matchSimulator.stop();
-    commentaryQueue.stop();
-    wsHub.close();
-    server.close(async () => {
-      await disconnectDatabase();
-      process.exit(0);
-    });
-    setTimeout(() => process.exit(1), 10000).unref();
-  };
+  const aiStatus = getAIStatus();
+  console.log(
+    `[krikbuzz] Server listening at http://localhost:${env.port} (ws://localhost:${env.port}/ws)`,
+  );
+  console.log(
+    `[krikbuzz] env=${env.nodeEnv} db=${dbStatus.state} simulator=${env.simulatorEnabled ? `${env.simulatorIntervalMs}ms` : 'off'} ai=${aiStatus.provider}(${aiStatus.mode})`,
+  );
 
-  process.on('SIGINT', () => shutdown('SIGINT'));
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT', 0));
+  process.on('SIGTERM', () => shutdown('SIGTERM', 0));
 }
 
-start().catch((err) => {
-  console.error('[krikbuzz] Failed to start server:', err);
+start().catch(async (err) => {
+  console.error('[krikbuzz] Failed to start server:', err?.message || err);
+  matchSimulator.stop();
+  commentaryQueue.stop();
+  wsHub.close();
+  await disconnectDatabase().catch(() => {});
   process.exit(1);
 });
