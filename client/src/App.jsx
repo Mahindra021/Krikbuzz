@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import toast, { Toaster } from 'react-hot-toast';
 import AppShell from './components/layout/AppShell.jsx';
 import HomePage from './pages/HomePage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import MatchCentrePage from './pages/MatchCentrePage.jsx';
 import LeaderboardPage from './pages/LeaderboardPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -59,6 +60,14 @@ export default function App() {
       />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/match/:id" element={<MatchCentrePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/login" element={<LoginPage />} />
