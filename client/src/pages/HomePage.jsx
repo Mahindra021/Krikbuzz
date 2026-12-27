@@ -92,16 +92,16 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/match/demo"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-stadium text-white text-sm font-bold hover:bg-stadium-deep transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-stadium text-white text-sm font-bold hover:bg-stadium-deep active:scale-[0.98] transition-all shadow-sm"
               >
                 <Radio className="w-4 h-4" aria-hidden="true" />
                 <span>Watch Live Match</span>
               </Link>
               <Link
                 to={isAuthenticated ? '/dashboard' : '/signup'}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-gold text-navy text-sm font-bold hover:bg-amber-300 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-gold text-navy text-sm font-bold hover:bg-amber-300 active:scale-[0.98] transition-all"
               >
-                <span>{isAuthenticated ? 'Open Fan Hub' : 'Join Prediction League'}</span>
+                <span>{isAuthenticated ? 'Open Fan Hub' : 'Enter Prediction Arena'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -249,46 +249,51 @@ export default function HomePage() {
           <span className="text-xs text-ink-muted">Free to play · Zero real-money wagering</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              step: '01',
-              icon: Radio,
-              accent: 'bg-navy text-gold',
-              title: 'Follow the Live Match',
-              desc: 'Track real-time T20 overs, wickets, run rates, and momentum swings streamed instantaneously over WebSockets.',
-            },
-            {
-              step: '02',
-              icon: Target,
-              accent: 'bg-stadium text-white',
-              title: 'Predict the Next Over',
-              desc: 'Choose 0–5, 6–10, or 11+ total runs before the first ball of the upcoming over is bowled. Once started, picks lock server-side.',
-            },
-            {
-              step: '03',
-              icon: Trophy,
-              accent: 'bg-gold text-navy',
-              title: 'Score & Climb Rankings',
-              desc: 'Exact bucket earns 10 points, adjacent bucket earns 3 points, non-adjacent earns 0. Standings update live after every completed over.',
-            },
-          ].map(({ step, icon: Icon, accent, title, desc }) => (
-            <div
-              key={step}
-              className="relative bg-surface border border-line rounded-xl p-6 shadow-card flex flex-col gap-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className={`w-10 h-10 rounded-lg inline-flex items-center justify-center ${accent}`}>
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="font-display-num text-4xl font-extrabold text-slate-200 leading-none">
-                  {step}
-                </span>
+        <div className="relative bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-card">
+          <div
+            className="hidden md:block absolute top-[52px] left-24 right-24 h-0.5 bg-gradient-to-r from-navy/25 via-stadium/40 to-gold/60"
+            aria-hidden="true"
+          />
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-7">
+            {[
+              {
+                step: '01',
+                icon: Radio,
+                accent: 'bg-navy text-gold ring-4 ring-surface',
+                title: 'Watch the Live Match',
+                desc: 'Follow real-time T20 overs, wickets, run rates, and momentum swings streamed instantaneously over WebSockets.',
+              },
+              {
+                step: '02',
+                icon: Target,
+                accent: 'bg-stadium text-white ring-4 ring-surface',
+                title: 'Predict the Next Over',
+                desc: 'Pick 0–5, 6–10, or 11+ total runs before the first ball of the upcoming over begins. Locks are strictly enforced server-side.',
+              },
+              {
+                step: '03',
+                icon: Trophy,
+                accent: 'bg-gold text-navy ring-4 ring-surface',
+                title: 'Earn Points & Climb',
+                desc: 'Exact bucket earns 10 points, adjacent earns 3, non-adjacent earns 0. Standings settle live after every completed over.',
+              },
+            ].map(({ step, icon: Icon, accent, title, desc }) => (
+              <div key={step} className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`w-11 h-11 rounded-xl inline-flex items-center justify-center shrink-0 ${accent}`}
+                  >
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-display-num text-sm font-extrabold tracking-wider text-ink-muted">
+                    STEP {step}
+                  </span>
+                </div>
+                <h3 className="font-display text-xl font-bold text-navy">{title}</h3>
+                <p className="text-sm text-ink-muted leading-relaxed">{desc}</p>
               </div>
-              <h3 className="font-display text-xl font-bold uppercase text-navy">{title}</h3>
-              <p className="text-sm text-ink-muted leading-relaxed">{desc}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -457,11 +462,26 @@ export default function HomePage() {
                 <div className="space-y-2">
                   {(pm.innings || []).map((inn) => {
                     const id = getTeamIdentity(inn);
+                    const isWinner =
+                      pm.result &&
+                      (pm.result.toLowerCase().includes(id.name.toLowerCase()) ||
+                        pm.result.toLowerCase().includes(id.shortName.toLowerCase()));
                     return (
-                      <div key={inn.shortName} className="flex items-center justify-between gap-3">
+                      <div
+                        key={inn.shortName}
+                        className={`flex items-center justify-between gap-3 rounded-lg px-2 py-1 ${
+                          isWinner ? 'bg-stadium-soft/55' : ''
+                        }`}
+                      >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <TeamCrest team={inn} size={28} />
-                          <span className="text-sm font-semibold text-ink truncate">{id.name}</span>
+                          <span
+                            className={`text-sm truncate ${
+                              isWinner ? 'font-bold text-navy' : 'font-medium text-ink-muted'
+                            }`}
+                          >
+                            {id.name}
+                          </span>
                         </div>
                         <span className="font-display-num text-xl font-bold text-navy tabular-nums shrink-0">
                           {inn.score}/{inn.wickets}{' '}
@@ -474,13 +494,13 @@ export default function HomePage() {
                   })}
                 </div>
 
-                <div className="pt-2 border-t border-line flex items-center justify-between gap-2 text-xs">
+                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-stadium">{pm.result}</span>
                   <Link
-                    to="/match/demo"
+                    to="/match/demo?tab=scorecard"
                     className="font-semibold text-electric hover:underline shrink-0"
                   >
-                    Live match →
+                    View Scorecard →
                   </Link>
                 </div>
               </div>

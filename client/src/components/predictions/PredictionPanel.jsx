@@ -87,19 +87,31 @@ export default function PredictionPanel({ matchId = 'demo', scoreboard, onPredic
       </div>
 
       <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
-          <span>
-            Exact: <strong className="text-stadium">10 pts</strong> · Adjacent:{' '}
-            <strong className="text-gold-deep">3 pts</strong>
-          </span>
-          {!isCompleted && currentOver < totalOvers && (
-            <span
-              className="inline-flex items-center gap-1 font-semibold text-navy tabular-nums"
-              title="Server enforces lock when the first delivery of the target over begins"
-            >
-              <Clock className="w-3 h-3 text-electric" />~{ballsUntilLock} ball
-              {ballsUntilLock === 1 ? '' : 's'} left
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+            <span>
+              Exact: <strong className="text-stadium">10 pts</strong> · Adjacent:{' '}
+              <strong className="text-gold-deep">3 pts</strong>
             </span>
+            {!isCompleted && currentOver < totalOvers && (
+              <span
+                className="inline-flex items-center gap-1 font-semibold text-navy tabular-nums"
+                title="Server enforces lock when the first delivery of the target over begins"
+              >
+                <Clock className="w-3 h-3 text-electric" />
+                {ballsUntilLock} legal ball{ballsUntilLock === 1 ? '' : 's'} to lock
+              </span>
+            )}
+          </div>
+          {!isCompleted && currentOver < totalOvers && (
+            <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  ballsUntilLock <= 2 ? 'bg-gold' : 'bg-stadium'
+                }`}
+                style={{ width: `${(ballsInCurrentOver / 6) * 100}%` }}
+              />
+            </div>
           )}
         </div>
 

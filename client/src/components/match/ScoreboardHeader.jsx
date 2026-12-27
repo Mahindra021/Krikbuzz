@@ -9,6 +9,8 @@ export default function ScoreboardHeader({ scoreboard, latestBall = null }) {
   const [flashBanner, setFlashBanner] = useState(null);
   const [showMeta, setShowMeta] = useState(false);
   const prevSeqRef = useRef(scoreboard?.lastSeq || 0);
+  const prevFlashSeqRef = useRef(latestBall?.seq || 0);
+  const mountedRef = useRef(false);
 
   useEffect(() => {
     const nextSeq = scoreboard?.lastSeq || 0;
@@ -23,7 +25,19 @@ export default function ScoreboardHeader({ scoreboard, latestBall = null }) {
   }, [scoreboard?.lastSeq]);
 
   useEffect(() => {
-    if (!latestBall || !latestBall.seq) return undefined;
+    const seq = latestBall?.seq || 0;
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      prevFlashSeqRef.current = seq;
+      return undefined;
+    }
+    // Never replay boundary/wicket flash banners for historical or replayed balls on mount.
+    if (!seq || seq <= prevFlashSeqRef.current) {
+      if (seq > prevFlashSeqRef.current) prevFlashSeqRef.current = seq;
+      return undefined;
+    }
+    prevFlashSeqRef.current = seq;
+
     let banner = null;
     if (latestBall.isWicket) {
       banner = { label: 'WICKET', tone: 'bg-live text-white', detail: latestBall.batter?.name };
