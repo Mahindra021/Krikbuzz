@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import TeamCrest from '../common/TeamCrest.jsx';
 
 export default function ScorecardPanel({ match, scoreboard }) {
   const inningsList = match?.inningsState || [];
   const [selectedInnings, setSelectedInnings] = useState(match?.currentInnings || 1);
+  const [expandedBatterId, setExpandedBatterId] = useState(null);
 
   useEffect(() => {
     if (match?.currentInnings && inningsList.length >= match.currentInnings) {
@@ -98,43 +99,80 @@ export default function ScorecardPanel({ match, scoreboard }) {
               {battersToShow.map((b) => {
                 const isAtCrease = activeBatterIds.has(b.id) && !b.out;
                 const isStriker = scoreboard?.currentBatter?.id === b.id && isAtCrease;
+                const isExpanded = expandedBatterId === b.id;
+                const boundaryRuns = (b.fours || 0) * 4 + (b.sixes || 0) * 6;
+                const runningRuns = Math.max(0, (b.runs || 0) - boundaryRuns);
+                const denom = Math.max(1, b.runs || 0);
                 return (
-                  <tr
-                    key={b.id}
-                    className={isAtCrease ? 'bg-stadium-soft/45' : 'hover:bg-canvas/60'}
-                  >
-                    <td className="py-2.5 px-5">
-                      <div className="font-semibold text-navy flex items-center gap-1.5">
-                        <span>{b.name}</span>
-                        {isStriker && (
-                          <span className="text-gold-deep font-extrabold" title="On strike">
-                            *
-                          </span>
-                        )}
-                        {isAtCrease && (
-                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-stadium text-white">
-                            Batting
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-ink-muted">{b.dismissal}</div>
-                    </td>
-                    <td className="py-2.5 px-2.5 text-right font-display-num text-lg font-extrabold text-navy tabular-nums">
-                      {b.runs}
-                    </td>
-                    <td className="py-2.5 px-2.5 text-right text-ink-muted tabular-nums">
-                      {b.balls}
-                    </td>
-                    <td className="py-2.5 px-2.5 text-right text-stadium font-medium tabular-nums">
-                      {b.fours}
-                    </td>
-                    <td className="py-2.5 px-2.5 text-right text-gold-deep font-medium tabular-nums">
-                      {b.sixes}
-                    </td>
-                    <td className="py-2.5 px-5 text-right tabular-nums text-xs font-semibold">
-                      {Number(b.strikeRate || 0).toFixed(1)}
-                    </td>
-                  </tr>
+                  <Fragment key={b.id}>
+                    <tr
+                      onClick={() => setExpandedBatterId(isExpanded ? null : b.id)}
+                      className={`cursor-pointer transition-colors ${
+                        isAtCrease ? 'bg-stadium-soft/45 hover:bg-stadium-soft/65' : 'hover:bg-canvas/60'
+                      }`}
+                    >
+                      <td className="py-2.5 px-5">
+                        <div className="font-semibold text-navy flex items-center gap-1.5">
+                          <span>{b.name}</span>
+                          {isStriker && (
+                            <span className="text-gold-deep font-extrabold" title="On strike">
+                              *
+                            </span>
+                          )}
+                          {isAtCrease && (
+                            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-stadium text-white">
+                              Batting
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-ink-muted">{b.dismissal}</div>
+                      </td>
+                      <td className="py-2.5 px-2.5 text-right font-display-num text-lg font-extrabold text-navy tabular-nums">
+                        {b.runs}
+                      </td>
+                      <td className="py-2.5 px-2.5 text-right text-ink-muted tabular-nums">
+                        {b.balls}
+                      </td>
+                      <td className="py-2.5 px-2.5 text-right text-stadium font-medium tabular-nums">
+                        {b.fours}
+                      </td>
+                      <td className="py-2.5 px-2.5 text-right text-gold-deep font-medium tabular-nums">
+                        {b.sixes}
+                      </td>
+                      <td className="py-2.5 px-5 text-right tabular-nums text-xs font-semibold">
+                        {Number(b.strikeRate || 0).toFixed(1)}
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr className="bg-canvas/80">
+                        <td colSpan={6} className="px-5 py-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-1.5 tabular-nums">
+                            <span className="font-semibold text-navy">
+                              Match Run Split ({b.runs} runs)
+                            </span>
+                            <span className="text-ink-muted">
+                              4s: {(b.fours || 0) * 4}r · 6s: {(b.sixes || 0) * 6}r · Running:{' '}
+                              {runningRuns}r
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-200 overflow-hidden flex">
+                            <div
+                              className="bg-electric h-full"
+                              style={{ width: `${(runningRuns / denom) * 100}%` }}
+                            />
+                            <div
+                              className="bg-stadium h-full"
+                              style={{ width: `${(((b.fours || 0) * 4) / denom) * 100}%` }}
+                            />
+                            <div
+                              className="bg-gold h-full"
+                              style={{ width: `${(((b.sixes || 0) * 6) / denom) * 100}%` }}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>

@@ -235,32 +235,54 @@ export default function MatchPulsePanel({ analytics, compact = false }) {
                   Phase Comparison (Current Innings)
                 </h4>
                 <div className="space-y-2">
-                  {phaseStats.map((phase) => (
-                    <div
-                      key={phase.key}
-                      className="flex items-center justify-between gap-2 text-xs bg-canvas rounded-lg px-3 py-2 tabular-nums"
-                    >
-                      <div>
-                        <div className="font-bold text-navy">{phase.label}</div>
-                        <div className="text-[10px] text-ink-muted">{phase.range}</div>
-                      </div>
-                      {phase.legalBalls > 0 ? (
-                        <div className="text-right">
-                          <div className="font-bold text-navy">
-                            {phase.runs}/{phase.wickets}{' '}
-                            <span className="text-ink-muted font-normal">
-                              ({phase.oversBowled} ov)
+                  {phaseStats.map((phase) => {
+                    const maxBalls = phase.key === 'powerplay' ? 36 : phase.key === 'middle' ? 54 : 30;
+                    const phaseState =
+                      phase.legalBalls >= maxBalls
+                        ? 'Completed'
+                        : phase.legalBalls > 0
+                          ? 'Ongoing'
+                          : 'Upcoming';
+                    return (
+                      <div
+                        key={phase.key}
+                        className="flex items-center justify-between gap-2 text-xs bg-canvas rounded-lg px-3 py-2 tabular-nums"
+                      >
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-navy">{phase.label}</span>
+                            <span
+                              className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                                phaseState === 'Completed'
+                                  ? 'bg-stadium-soft text-stadium-deep'
+                                  : phaseState === 'Ongoing'
+                                    ? 'bg-electric-soft text-electric'
+                                    : 'bg-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {phaseState}
                             </span>
                           </div>
-                          <div className="text-[10px] text-stadium font-semibold">
-                            RR {phase.runRate} · {phase.fours}×4 · {phase.sixes}×6
-                          </div>
+                          <div className="text-[10px] text-ink-muted">{phase.range}</div>
                         </div>
-                      ) : (
-                        <span className="text-[11px] text-ink-muted">Not started</span>
-                      )}
-                    </div>
-                  ))}
+                        {phase.legalBalls > 0 ? (
+                          <div className="text-right">
+                            <div className="font-bold text-navy">
+                              {phase.runs}/{phase.wickets}{' '}
+                              <span className="text-ink-muted font-normal">
+                                ({phase.oversBowled} ov)
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-stadium font-semibold">
+                              RR {phase.runRate} · {phase.fours}×4 · {phase.sixes}×6
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-ink-muted">Not started</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </section>

@@ -222,7 +222,7 @@ export default function MatchCentrePage() {
         })}
       </div>
 
-      {/* Live Overview — crisp, scannable, minimal vertical bloat */}
+      {/* Live Overview — balanced 12-col with sticky sidebar */}
       {activeTab === 'live' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-8 space-y-5">
@@ -242,7 +242,7 @@ export default function MatchCentrePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 space-y-5">
+          <aside className="lg:col-span-4 lg:sticky lg:top-[128px] space-y-5">
             <PredictionPanel matchId={id} scoreboard={scoreboard} />
             <FanChatPanel matchId={id} />
             <div className="bg-navy text-white rounded-xl p-4 border border-navy-line flex items-center justify-between gap-3">
@@ -258,20 +258,81 @@ export default function MatchCentrePage() {
               <button
                 type="button"
                 onClick={() => handleTabChange('ask')}
-                className="px-3 py-1.5 rounded-md bg-gold text-navy text-xs font-bold hover:bg-amber-300 shrink-0"
+                className="px-3 py-1.5 rounded-md bg-gold text-navy text-xs font-bold hover:bg-amber-300 shrink-0 active:scale-[0.98] transition-all"
               >
                 Ask AI
               </button>
             </div>
-          </div>
+          </aside>
         </div>
       )}
 
       {activeTab === 'scorecard' && <ScorecardPanel match={activeMatch} scoreboard={scoreboard} />}
 
       {activeTab === 'commentary' && (
-        <div className="max-w-4xl">
-          <CommentaryFeed balls={balls} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-8">
+            <CommentaryFeed balls={balls} />
+          </div>
+          <aside className="lg:col-span-4 lg:sticky lg:top-[128px] space-y-4">
+            <div className="bg-surface border border-line rounded-xl shadow-card overflow-hidden">
+              <div className="px-4 py-3 bg-navy text-white text-xs font-bold uppercase tracking-wider">
+                Live Context
+              </div>
+              <div className="p-4 space-y-3 text-xs">
+                {scoreboard.currentBatter && (
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-navy">
+                      {scoreboard.currentBatter.name}*
+                    </span>
+                    <span className="font-bold tabular-nums text-stadium">
+                      {scoreboard.currentBatter.runs} ({scoreboard.currentBatter.balls})
+                    </span>
+                  </div>
+                )}
+                {scoreboard.nonStriker && (
+                  <div className="flex items-center justify-between text-ink-muted">
+                    <span>{scoreboard.nonStriker.name}</span>
+                    <span className="tabular-nums">
+                      {scoreboard.nonStriker.runs} ({scoreboard.nonStriker.balls})
+                    </span>
+                  </div>
+                )}
+                {scoreboard.currentBowler && (
+                  <div className="pt-2.5 border-t border-line flex items-center justify-between">
+                    <span className="font-semibold text-navy">
+                      {scoreboard.currentBowler.name}
+                    </span>
+                    <span className="tabular-nums font-bold text-live">
+                      {scoreboard.currentBowler.wickets}/{scoreboard.currentBowler.runsConceded}{' '}
+                      <span className="text-ink-muted font-normal">
+                        ({scoreboard.currentBowler.overs})
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {analytics?.moments?.length > 0 && (
+              <div className="bg-surface border border-line rounded-xl shadow-card p-4 space-y-2.5">
+                <h3 className="font-display text-base font-bold text-navy">Key Moments</h3>
+                <ul className="divide-y divide-line text-xs">
+                  {analytics.moments.slice(0, 6).map((m) => (
+                    <li key={`${m.type}-${m.seq}`} className="py-2 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-navy truncate">{m.title}</p>
+                        <p className="text-ink-muted truncate">{m.detail}</p>
+                      </div>
+                      <span className="shrink-0 font-bold text-ink-muted tabular-nums">
+                        {m.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
         </div>
       )}
 
@@ -331,14 +392,94 @@ export default function MatchCentrePage() {
       )}
 
       {activeTab === 'fanzone' && (
-        <div className="max-w-3xl">
-          <FanChatPanel matchId={id} tall />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-8">
+            <FanChatPanel matchId={id} tall />
+          </div>
+          <aside className="lg:col-span-4 lg:sticky lg:top-[128px] space-y-4">
+            <div className="bg-surface border border-line rounded-xl shadow-card p-4 space-y-3">
+              <h3 className="font-display text-base font-bold text-navy">Community Guidelines</h3>
+              <ul className="space-y-2 text-xs text-ink-muted leading-relaxed">
+                <li>• Cheer loudly, critique plays fairly, and enjoy healthy cricket banter.</li>
+                <li>• Harassment, hate speech, threats, and abuse are blocked automatically (HTTP 422).</li>
+                <li>• Limit: 5 messages per rolling 10-second window (HTTP 429).</li>
+                <li>• Emails are never shown publicly in chat.</li>
+              </ul>
+            </div>
+
+            {analytics?.moments?.length > 0 && (
+              <div className="bg-surface border border-line rounded-xl shadow-card p-4 space-y-2.5">
+                <h3 className="font-display text-base font-bold text-navy">Trending Moments</h3>
+                <ul className="divide-y divide-line text-xs">
+                  {analytics.moments.slice(0, 5).map((m) => (
+                    <li key={`${m.type}-${m.seq}`} className="py-2 flex items-center justify-between gap-2">
+                      <span className="font-semibold text-navy truncate">{m.title}</span>
+                      <span className="text-[11px] text-ink-muted tabular-nums shrink-0">
+                        {m.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
         </div>
       )}
 
       {activeTab === 'ask' && (
-        <div className="max-w-3xl">
-          <AskMatchPanel matchId={id} suggestedQuestions={suggestedQuestions} tall />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-8">
+            <AskMatchPanel matchId={id} suggestedQuestions={suggestedQuestions} tall />
+          </div>
+          <aside className="lg:col-span-4 lg:sticky lg:top-[128px] space-y-4">
+            <div className="bg-surface border border-line rounded-xl shadow-card overflow-hidden">
+              <div className="px-4 py-3 bg-navy text-white text-xs font-bold uppercase tracking-wider">
+                Live Grounded Facts
+              </div>
+              <div className="p-4 space-y-3 text-xs tabular-nums">
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">Top Scorer</span>
+                  <span className="font-bold text-navy">
+                    {analytics?.topScorer
+                      ? `${analytics.topScorer.name} (${analytics.topScorer.runs})`
+                      : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">Best Bowler</span>
+                  <span className="font-bold text-navy">
+                    {analytics?.bestBowler
+                      ? `${analytics.bestBowler.name} (${analytics.bestBowler.wickets}/${analytics.bestBowler.runsConceded})`
+                      : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">Boundaries</span>
+                  <span className="font-bold text-stadium">
+                    {analytics?.boundaries?.fours || 0}×4 · {analytics?.boundaries?.sixes || 0}×6
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">Current Run Rate</span>
+                  <span className="font-bold text-navy">
+                    {Number(scoreboard?.runRate || 0).toFixed(2)}
+                  </span>
+                </div>
+                {scoreboard?.requiredRunRate !== null && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-ink-muted">Required Run Rate</span>
+                    <span className="font-bold text-gold-deep">
+                      {Number(scoreboard.requiredRunRate).toFixed(2)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between pt-2 border-t border-line">
+                  <span className="text-ink-muted">Snapshot Seq</span>
+                  <span className="font-semibold text-electric">#{scoreboard?.lastSeq || 0}</span>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
       )}
 
