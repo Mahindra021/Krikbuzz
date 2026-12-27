@@ -19,6 +19,8 @@ import {
   Flame,
   ArrowRight,
   TrendingUp,
+  Award,
+  CheckCircle2,
 } from 'lucide-react';
 import { api } from '../services/api.js';
 import { setLeaderboard, setMatches } from '../features/matches/matchSlice.js';
@@ -77,6 +79,39 @@ export default function DashboardPage() {
 
   const outcomeTotal = Math.max(1, stats.correctCount + stats.partialCount + stats.missCount);
 
+  const milestones = [
+    {
+      id: 'first-pick',
+      label: 'First Prediction',
+      detail: 'Lock 1 over prediction',
+      unlocked: stats.totalSubmitted >= 1,
+    },
+    {
+      id: 'first-exact',
+      label: 'Bullseye (10 pts)',
+      detail: 'Hit an exact run bucket',
+      unlocked: stats.correctCount >= 1,
+    },
+    {
+      id: 'streak-3',
+      label: 'Hat-Trick Streak',
+      detail: '3 exact hits in a row',
+      unlocked: stats.bestStreak >= 3,
+    },
+    {
+      id: 'pts-25',
+      label: '25+ Points Club',
+      detail: 'Score 25 total points',
+      unlocked: stats.totalPoints >= 25,
+    },
+    {
+      id: 'pts-50',
+      label: '50+ Points Club',
+      detail: 'Score 50 total points',
+      unlocked: stats.totalPoints >= 50,
+    },
+  ];
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Personalized welcome band */}
@@ -127,69 +162,64 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Personal stats strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-            Total Points
-          </div>
-          <div className="font-display-num text-4xl font-extrabold text-stadium mt-1">
+      {/* Cohesive performance summary strip (replaces repetitive standalone cards) */}
+      <section
+        aria-label="Your performance summary"
+        className="bg-surface border border-line rounded-xl shadow-card grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-line overflow-hidden"
+      >
+        <div className="p-4 sm:p-5">
+          <div className="text-xs font-semibold text-ink-muted">Total Points</div>
+          <div className="font-display-num text-4xl font-extrabold text-stadium mt-0.5 leading-none">
             {stats.totalPoints}
           </div>
-          <div className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
-            {stats.settledCount} settled · {stats.totalSubmitted} total
+          <div className="text-[11px] text-ink-muted mt-1 tabular-nums">
+            {stats.settledCount} settled · {stats.totalSubmitted} locked
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-            Live Rank
-          </div>
-          <div className="font-display-num text-4xl font-extrabold text-navy mt-1">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs font-semibold text-ink-muted">Live Rank</div>
+          <div className="font-display-num text-4xl font-extrabold text-navy mt-0.5 leading-none">
             {myEntry ? `#${myEntry.rank}` : '—'}
           </div>
-          <div className="text-[11px] text-ink-muted mt-0.5">
+          <div className="text-[11px] text-ink-muted mt-1">
             {leaderboard.length > 0 ? `of ${leaderboard.length} fans` : 'Unranked yet'}
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-            Exact Accuracy
-          </div>
-          <div className="font-display-num text-4xl font-extrabold text-navy mt-1">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs font-semibold text-ink-muted">Exact Accuracy</div>
+          <div className="font-display-num text-4xl font-extrabold text-navy mt-0.5 leading-none">
             {stats.accuracy}%
           </div>
-          <div className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
+          <div className="text-[11px] text-ink-muted mt-1 tabular-nums">
             {stats.correctCount} exact (10 pts)
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-4 shadow-card">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-            Any-Point Rate
-          </div>
-          <div className="font-display-num text-4xl font-extrabold text-electric mt-1">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs font-semibold text-ink-muted">Any-Point Rate</div>
+          <div className="font-display-num text-4xl font-extrabold text-electric mt-0.5 leading-none">
             {stats.partialSuccessRate}%
           </div>
-          <div className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
+          <div className="text-[11px] text-ink-muted mt-1 tabular-nums">
             {stats.partialCount} adjacent (3 pts)
           </div>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 bg-surface border border-line rounded-xl p-4 shadow-card">
-          <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+        <div className="col-span-2 lg:col-span-1 p-4 sm:p-5">
+          <div className="flex items-center gap-1 text-xs font-semibold text-ink-muted">
             <Flame className="w-3.5 h-3.5 text-gold-deep" />
-            Streak
+            Current Streak
           </div>
-          <div className="font-display-num text-4xl font-extrabold text-gold-deep mt-1">
+          <div className="font-display-num text-4xl font-extrabold text-gold-deep mt-0.5 leading-none">
             {stats.currentStreak}
           </div>
-          <div className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
+          <div className="text-[11px] text-ink-muted mt-1 tabular-nums">
             Best streak: {stats.bestStreak}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Prediction Opportunity + Personal Performance Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -248,10 +278,56 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="py-10 text-center text-xs text-ink-muted">
-                Settle at least 2 over predictions to visualize your cumulative points curve.
+              <div className="bg-canvas rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center space-y-1.5">
+                <p className="text-xs font-bold text-navy">
+                  {stats.settledCount === 0
+                    ? 'Make 2 settled predictions to unlock your points curve'
+                    : '1 more settled prediction unlocks your points curve'}
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  Lock your upcoming over pick on the left and points settle automatically once the
+                  over completes.
+                </p>
               </div>
             )}
+          </div>
+
+          {/* Derived Prediction Milestones */}
+          <div className="bg-surface border border-line rounded-xl p-5 shadow-card space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-gold-deep" aria-hidden="true" />
+                <h3 className="font-display text-base font-bold uppercase text-navy">
+                  Milestones
+                </h3>
+              </div>
+              <span className="text-[11px] text-ink-muted tabular-nums">
+                {milestones.filter((m) => m.unlocked).length}/{milestones.length} earned
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {milestones.map((m) => (
+                <div
+                  key={m.id}
+                  className={`rounded-lg border px-3 py-2.5 flex items-center gap-2.5 ${
+                    m.unlocked
+                      ? 'bg-stadium-soft/55 border-emerald-200 text-navy'
+                      : 'bg-canvas border-line text-ink-muted opacity-75'
+                  }`}
+                >
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${
+                      m.unlocked ? 'text-stadium' : 'text-slate-300'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold truncate">{m.label}</div>
+                    <div className="text-[10px] truncate">{m.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="bg-surface border border-line rounded-xl p-5 shadow-card space-y-3">
