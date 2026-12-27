@@ -69,40 +69,45 @@ Executed against local server at `ws://127.0.0.1:5055/ws` (`SIMULATOR_INTERVAL_M
 | Latency p95 | `4 ms` |
 | Latency max | `4 ms` (requirement: `<= 1000 ms`) |
 
-### 6. Production 50-Client Native `wss://` Load Test (`1 duplicate — script exit 1`)
+### 6. Production 50-Client Native `wss://` Load Test History
 
-Executed once against `wss://krikbuzz-zb2i.onrender.com/ws` (`LOAD_CLIENTS=50 LOAD_BALLS=3`, Render Free plan, Singapore):
+**Initial run (prior to `a692f24` duplicate guard — `seq 599..601`, exit `1`):**
+- `50/50` connected, `0` missing, `1` duplicate, `0` out-of-order, `0` replay errors, `p50=80ms`, `p95=102ms`, `max=103ms`.
+
+**Final run (after `a692f24` duplicate guard — `PASSED`, exit `0`):**
+
+Executed against `wss://krikbuzz-zb2i.onrender.com/ws` (`LOAD_CLIENTS=50 LOAD_BALLS=3`, Render Free plan, Singapore):
 
 | Metric | Measured Result |
 | --- | --- |
 | Simultaneous Clients Connected | `50 / 50` |
-| Delivery Sequence Range | `599..601` |
+| Delivery Sequence Range | `746..748` |
 | Missing Deliveries | `0` |
-| Duplicate Deliveries | `1` (strict zero-duplicate check caused script exit `1`) |
+| Duplicate Deliveries | `0` |
 | Out-of-Order Deliveries | `0` |
 | Reconnect Replay Errors (10 clients) | `0` |
-| Latency p50 | `80 ms` |
-| Latency p95 | `102 ms` |
-| Latency max | `103 ms` (requirement: `<= 1000 ms`) |
+| Latency p50 | `94 ms` |
+| Latency p95 | `125 ms` |
+| Latency max | `196 ms` (requirement: `<= 1000 ms`) |
 
 ### 7. Live Production Verification (`https://krikbuzz-zb2i.onrender.com`)
 
 - `GET /api/health` → `200 {"status":"ok"}`
-- Continuous simulator active across multiple cycles (`cycleNumber=3`, `previousMatches=2`, last result `Chennai Mariners won by 7 wickets`)
+- Continuous simulator active across multiple cycles (`cycleNumber=4`, `seq=753`, `previousMatches` populated including `Chennai Mariners won by 7 wickets`)
 - Live Gemini (`gemini-3.5-flash-lite`):
-  - Commentary sample: `ai=53`, `fallback=4`, `pending=3` across latest 60 deliveries (`provider: "gemini:gemini-3.5-flash-lite"`)
-  - `POST /api/matches/demo/ask` returned `source: "ai"`, `provider: "gemini:gemini-3.5-flash-lite"` for both current score and best bowler; refused out-of-scope and prompt-injection queries (`source: "guardrail"`)
-- Fan Chat moderation & rate limit (6 rapid requests): `[201, 422, 201, 201, 201, 429]`
+  - Cycle 4 commentary sample: `ai=20`, `fallback=0`, `pending=6` (`provider: "gemini:gemini-3.5-flash-lite"`)
+  - `POST /api/matches/demo/ask` returned `source: "ai"`, `provider: "gemini:gemini-3.5-flash-lite"` (`seq=753` current score, `seq=611` best bowler); refused out-of-scope and prompt-injection queries (`source: "guardrail"`)
+- Fan Chat moderation & rate limit: prohibited message rejected `HTTP 422`, clean accepted `HTTP 201`, 6th message in 10s rejected `HTTP 429`
 - Predictions & Leaderboard: automatic settlement confirmed (`Smoke Tester`, `pts=3`, `settled=1`), locked over rejected with `409`, invalid bucket rejected with `400`
 - RBAC: unauthenticated `POST /api/matches/demo/simulate` → `401`; fan token → `403`
+- **Manual Admin Cross-Tab Verification (Owner):** Logged into `/admin` and `/match/demo` in separate browser tabs; triggered **FOUR** and **SIX** manually — both appeared live in the Match Centre.
 
 ### 8. Lint & Production Build
 
 - `npm run lint`: 0 errors (server + client)
 - `npm run build`: succeeded
 
-## Known Untested / Pending Checks
+## Known Limitations / Unverified Checks
 
-- Admin manual delivery trigger on production (`/admin`) requires the owner's private admin credentials (manual browser test steps provided in final report).
-- Headless browser screenshot inspection across desktop/tablet/mobile viewports was not run inside this CLI session (Chrome remote debugging disabled).
-- Render Free plan sleeps after 15 minutes of inactivity.
+- Automated headless browser screenshot audit was not executed inside the CLI environment (Chrome remote debugging disabled).
+- Render **Free** plan spins down after 15 minutes of inactivity (separate infrastructure limitation from application correctness).

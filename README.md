@@ -115,7 +115,7 @@ Supports **both** single-domain deployment (recommended, using [render.yaml](ren
 - **Render Free tier sleep:** The live deployment currently uses Render Free, which spins down after 15 minutes of inactivity (dropping WebSockets and pausing the simulator until woken). Guaranteed always-on availability until 31 January 2027 requires an always-on paid plan (Render Starter or Railway Hobby).
 - Single-instance process memory holds WebSocket room lists and the rolling 5/10s chat rate limiter. Multi-instance horizontal scaling requires Redis pub/sub + distributed simulator leader election (documented in [ARCHITECTURE.md](ARCHITECTURE.md)).
 - Gemini free-tier quotas cannot sustain ~28,800 individual deliveries/day; batching (`AI_COMMENTARY_BATCH_SIZE=6`, `AI_COMMENTARY_FLUSH_MS=18000`), a 60s circuit-breaker cooldown, and honest `fallback` commentary tracking ensure the live feed never stalls.
-- During the single 50-client production `wss://` load test (`seq 599..601`), 50/50 clients connected with `0` missing, `0` out-of-order, `0` replay errors, `p50=80ms`, `p95=102ms`, `max=103ms`, and `1` duplicate event recorded (`exit 1` strict threshold). See [docs/TESTING.md](docs/TESTING.md).
+- Final production 50-client `wss://` load test (`seq 746..748`) **PASSED** (`50/50` connected, `0` missing, `0` duplicates, `0` out-of-order, `0` replay errors, `p50=94ms`, `p95=125ms`, `max=196ms`). See [docs/TESTING.md](docs/TESTING.md).
 
 ## Documentation
 
