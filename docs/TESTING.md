@@ -53,9 +53,9 @@ npm run test:load                      # 50-client native WS load & replay verif
 - Live client receives `[1, 2, 3]` with `type: "ball"`
 - Disconnected client reconnecting from `since=2` while `seq=7` emits live receives exact ordered `[3, 4, 5, 6, 7]` with zero gaps or duplicates
 
-### 5. 50-Client Native WebSocket Load Test (`PASSED`)
+### 5. Local 50-Client Native WebSocket Load Test (`PASSED`)
 
-Executed against live server at `ws://127.0.0.1:5055/ws` (`SIMULATOR_INTERVAL_MS=1200`, `AI_PROVIDER=mock`):
+Executed against local server at `ws://127.0.0.1:5055/ws` (`SIMULATOR_INTERVAL_MS=1200`, `AI_PROVIDER=mock`):
 
 | Metric | Measured Result |
 | --- | --- |
@@ -69,13 +69,40 @@ Executed against live server at `ws://127.0.0.1:5055/ws` (`SIMULATOR_INTERVAL_MS
 | Latency p95 | `4 ms` |
 | Latency max | `4 ms` (requirement: `<= 1000 ms`) |
 
-### 6. Lint & Production Build
+### 6. Production 50-Client Native `wss://` Load Test (`1 duplicate — script exit 1`)
+
+Executed once against `wss://krikbuzz-zb2i.onrender.com/ws` (`LOAD_CLIENTS=50 LOAD_BALLS=3`, Render Free plan, Singapore):
+
+| Metric | Measured Result |
+| --- | --- |
+| Simultaneous Clients Connected | `50 / 50` |
+| Delivery Sequence Range | `599..601` |
+| Missing Deliveries | `0` |
+| Duplicate Deliveries | `1` (strict zero-duplicate check caused script exit `1`) |
+| Out-of-Order Deliveries | `0` |
+| Reconnect Replay Errors (10 clients) | `0` |
+| Latency p50 | `80 ms` |
+| Latency p95 | `102 ms` |
+| Latency max | `103 ms` (requirement: `<= 1000 ms`) |
+
+### 7. Live Production Verification (`https://krikbuzz-zb2i.onrender.com`)
+
+- `GET /api/health` → `200 {"status":"ok"}`
+- Continuous simulator active across multiple cycles (`cycleNumber=3`, `previousMatches=2`, last result `Chennai Mariners won by 7 wickets`)
+- Live Gemini (`gemini-3.5-flash-lite`):
+  - Commentary sample: `ai=53`, `fallback=4`, `pending=3` across latest 60 deliveries (`provider: "gemini:gemini-3.5-flash-lite"`)
+  - `POST /api/matches/demo/ask` returned `source: "ai"`, `provider: "gemini:gemini-3.5-flash-lite"` for both current score and best bowler; refused out-of-scope and prompt-injection queries (`source: "guardrail"`)
+- Fan Chat moderation & rate limit (6 rapid requests): `[201, 422, 201, 201, 201, 429]`
+- Predictions & Leaderboard: automatic settlement confirmed (`Smoke Tester`, `pts=3`, `settled=1`), locked over rejected with `409`, invalid bucket rejected with `400`
+- RBAC: unauthenticated `POST /api/matches/demo/simulate` → `401`; fan token → `403`
+
+### 8. Lint & Production Build
 
 - `npm run lint`: 0 errors (server + client)
-- `npm run build`: succeeded in `1.65s`
+- `npm run build`: succeeded
 
 ## Known Untested / Pending Checks
 
-- Live Google Gemini API call requires a real `GEMINI_API_KEY` in `.env` (automated tests use a clearly labeled mock provider).
-- Public deployed URL contract/load tests will be executed after provisioning hosting with MongoDB Atlas.
-- Full headless browser screenshot inspection across desktop/tablet/mobile widths was not run inside this CLI session.
+- Admin manual delivery trigger on production (`/admin`) requires the owner's private admin credentials (manual browser test steps provided in final report).
+- Headless browser screenshot inspection across desktop/tablet/mobile viewports was not run inside this CLI session (Chrome remote debugging disabled).
+- Render Free plan sleeps after 15 minutes of inactivity.

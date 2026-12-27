@@ -6,10 +6,12 @@ Built for **AccioJob's India AI Open 2026 — Round 2 (Full Stack Developer, Bui
 
 ## Live Deployment
 
-- **Frontend / Single-Domain URL:** `<PENDING_DEPLOYMENT_URL>`
-- **Health Check:** `<PENDING_DEPLOYMENT_URL>/api/health`
-- **Matches API:** `<PENDING_DEPLOYMENT_URL>/api/matches`
-- **Native WebSocket Stream:** `wss://<PENDING_DEPLOYMENT_DOMAIN>/ws?matchId=demo&since=0`
+- **Frontend / Single-Domain URL:** https://krikbuzz-zb2i.onrender.com
+- **Health Check:** https://krikbuzz-zb2i.onrender.com/api/health
+- **Matches API:** https://krikbuzz-zb2i.onrender.com/api/matches
+- **Native WebSocket Stream:** `wss://krikbuzz-zb2i.onrender.com/ws?matchId=demo&since=0`
+
+> **Hosting Limitation Notice:** The current deployment runs on Render's **Free** instance plan, which spins down after **15 minutes of inactivity**. While idle sleep is active, WebSocket connections drop and the 3-second simulator pauses until the next HTTP request wakes the service (~30–60s cold start). Always-on continuous operation until **31 January 2027** requires upgrading to an always-on plan (e.g., Render Starter or Railway Hobby).
 
 ## Main Features
 
@@ -110,9 +112,10 @@ Supports **both** single-domain deployment (recommended, using [render.yaml](ren
 
 ## Known Limitations
 
+- **Render Free tier sleep:** The live deployment currently uses Render Free, which spins down after 15 minutes of inactivity (dropping WebSockets and pausing the simulator until woken). Guaranteed always-on availability until 31 January 2027 requires an always-on paid plan (Render Starter or Railway Hobby).
 - Single-instance process memory holds WebSocket room lists and the rolling 5/10s chat rate limiter. Multi-instance horizontal scaling requires Redis pub/sub + distributed simulator leader election (documented in [ARCHITECTURE.md](ARCHITECTURE.md)).
-- Gemini free-tier quotas cannot sustain ~28,800 individual deliveries/day; batching and honest `fallback` commentary tracking ensure the live feed never stalls.
-- Live deployment URL and production `GEMINI_API_KEY` are pending user provisioning.
+- Gemini free-tier quotas cannot sustain ~28,800 individual deliveries/day; batching (`AI_COMMENTARY_BATCH_SIZE=6`, `AI_COMMENTARY_FLUSH_MS=18000`), a 60s circuit-breaker cooldown, and honest `fallback` commentary tracking ensure the live feed never stalls.
+- During the single 50-client production `wss://` load test (`seq 599..601`), 50/50 clients connected with `0` missing, `0` out-of-order, `0` replay errors, `p50=80ms`, `p95=102ms`, `max=103ms`, and `1` duplicate event recorded (`exit 1` strict threshold). See [docs/TESTING.md](docs/TESTING.md).
 
 ## Documentation
 

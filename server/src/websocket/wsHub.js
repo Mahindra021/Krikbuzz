@@ -213,6 +213,9 @@ class MatchWebSocketHub {
         client.buffer.push({ seq, payload });
         continue;
       }
+      if (seq !== null && seq <= client.lastSentSeq) {
+        continue;
+      }
       this.safeSend(client, payload);
       if (seq !== null && seq > client.lastSentSeq) {
         client.lastSentSeq = seq;
