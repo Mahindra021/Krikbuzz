@@ -18,7 +18,11 @@ services:
       - key: AI_PROVIDER
         value: gemini
       - key: GEMINI_MODEL
-        value: gemini-2.0-flash
+        value: gemini-3.5-flash-lite
+      - key: AI_COMMENTARY_BATCH_SIZE
+        value: "6"
+      - key: AI_COMMENTARY_FLUSH_MS
+        value: "18000"
       - key: CLIENT_ORIGIN
         sync: false
       - key: MONGODB_URI

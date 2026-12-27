@@ -1,7 +1,7 @@
 import { Match } from '../../models/Match.js';
 import { Ball } from '../../models/Ball.js';
 import { computeMatchAnalytics } from '../cricket/matchStatsService.js';
-import { generateText } from './aiProvider.js';
+import { generateText, recordAIError } from './aiProvider.js';
 import { AppError } from '../../middleware/errorHandler.js';
 
 const PROMPT_INJECTION_PATTERNS = [
@@ -241,7 +241,8 @@ CRITICAL RULES:
         provider,
       };
     }
-  } catch {
+  } catch (err) {
+    recordAIError('ask', err);
     // Fall back safely to the verified server-calculated sentence.
   }
 

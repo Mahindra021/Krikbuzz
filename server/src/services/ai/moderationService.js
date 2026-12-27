@@ -1,4 +1,4 @@
-import { generateJSON } from './aiProvider.js';
+import { generateJSON, recordAIError } from './aiProvider.js';
 
 const ABUSIVE_PATTERNS = [
   /\b(fuck|fucking|fucker|shithead|bitch|bastard|asshole|dickhead|motherfucker|slut|whore|cunt|retard)\b/i,
@@ -63,7 +63,8 @@ Return JSON: {"allowed": boolean, "category": "clean"|"abusive_language"|"harass
         : String(data.reason || 'Message was blocked by automated moderation.'),
       source: isRealAI ? 'ai' : 'mock',
     };
-  } catch {
+  } catch (err) {
+    recordAIError('moderation', err);
     return preCheck;
   }
 }

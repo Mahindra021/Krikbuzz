@@ -1,6 +1,6 @@
 import { Ball } from '../../models/Ball.js';
 import { env } from '../../config/env.js';
-import { generateJSON } from './aiProvider.js';
+import { generateJSON, recordAIError } from './aiProvider.js';
 import { wsHub } from '../../websocket/wsHub.js';
 import { buildDeterministicCommentary } from '../cricket/scoringEngine.js';
 
@@ -30,6 +30,7 @@ class CommentaryQueue {
     this.inFlight = 0;
     this.closed = false;
     this.seenSeqs = new Set();
+    this.cooldownUntil = 0;
   }
 
   enqueue(ball) {
@@ -98,22 +99,36 @@ STRICT RULES:
     let providerName = 'deterministic';
     let isRealAI = false;
 
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        const result = await generateJSON({ systemInstruction, prompt });
-        if (Array.isArray(result.data?.lines)) {
-          aiResults = new Map(
-            result.data.lines
-              .filter((row) => Number.isFinite(row?.seq) && typeof row?.commentary === 'string')
-              .map((row) => [row.seq, row.commentary.trim().slice(0, 220)]),
-          );
-          providerName = result.provider;
-          isRealAI = result.isRealAI;
+    // Skip Gemini temporarily during rate-limit/model-unavailable cooldown to preserve quota
+    // for interactive features (Ask the Match and Chat Moderation).
+    if (Date.now() >= this.cooldownUntil) {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const result = await generateJSON({ systemInstruction, prompt });
+          if (Array.isArray(result.data?.lines)) {
+            aiResults = new Map(
+              result.data.lines
+                .filter((row) => Number.isFinite(row?.seq) && typeof row?.commentary === 'string')
+                .map((row) => [row.seq, row.commentary.trim().slice(0, 220)]),
+            );
+            providerName = result.provider;
+            isRealAI = result.isRealAI;
+            break;
+          }
+          recordAIError('commentary', new Error('Unexpected JSON shape from commentary model'));
           break;
-        }
-      } catch {
-        if (attempt === 0) {
-          await new Promise((r) => setTimeout(r, 400));
+        } catch (err) {
+          const classified = recordAIError('commentary', err);
+          if (classified.category === 'rate_limit' || classified.category === 'model_unavailable') {
+            this.cooldownUntil = Date.now() + 60 * 1000;
+            break;
+          }
+          if (!classified.retryable) {
+            break;
+          }
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 400));
+          }
         }
       }
     }

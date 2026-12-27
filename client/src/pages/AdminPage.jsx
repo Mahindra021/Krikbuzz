@@ -133,6 +133,22 @@ export default function AdminPage() {
             </div>
           </div>
 
+          {status.ai?.lastError && (
+            <div
+              role="alert"
+              className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 space-y-1"
+            >
+              <div className="font-bold uppercase tracking-wider text-amber-900">
+                Latest AI Provider Diagnostic ({status.ai.lastError.category} · HTTP{' '}
+                {status.ai.lastError.status})
+              </div>
+              <div className="break-words">
+                [{status.ai.lastError.context}] model={status.ai.lastError.model}:{' '}
+                {status.ai.lastError.message}
+              </div>
+            </div>
+          )}
+
           {status.commentaryStats && (
             <div className="bg-surface border border-line rounded-xl p-5 shadow-card">
               <h2 className="font-display text-lg font-bold uppercase text-navy mb-3">

@@ -1,6 +1,6 @@
 import { InningsSummary } from '../../models/InningsSummary.js';
 import { computeMatchAnalytics } from '../cricket/matchStatsService.js';
-import { generateJSON } from './aiProvider.js';
+import { generateJSON, recordAIError } from './aiProvider.js';
 import { wsHub } from '../../websocket/wsHub.js';
 import { formatOvers } from '../cricket/scoringEngine.js';
 
@@ -51,7 +51,8 @@ Return JSON: {"highlights": [string, string, string]}.`,
       highlights = data.highlights.map((h) => String(h).trim().slice(0, 220));
       status = 'ai';
     }
-  } catch {
+  } catch (err) {
+    recordAIError('innings_summary', err);
     // Keep deterministic verified highlights.
   }
 
