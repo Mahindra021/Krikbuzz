@@ -26,12 +26,15 @@ export default function AppShell({ children }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
-  const { connectionStatus, recoveredCount, isOfflineSnapshot, lastUpdatedAt } = useSelector(
-    (state) => state.match,
-  );
+  const { connectionStatus, recoveredCount, isOfflineSnapshot, lastUpdatedAt, scoreboard } =
+    useSelector((state) => state.match);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const showTicker =
+    Boolean(scoreboard) &&
+    connectionStatus === 'live' &&
+    !location.pathname.startsWith('/match');
 
   useEffect(() => {
     setMobileOpen(false);
@@ -160,6 +163,19 @@ export default function AppShell({ children }) {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {showTicker && (
+              <Link
+                to="/match/demo"
+                className="hidden xl:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-white transition-colors tabular-nums"
+                title="Jump to live match"
+              >
+                <span className="font-bold text-gold">{scoreboard.battingTeam?.shortName}</span>
+                <span className="font-display-num text-sm font-extrabold">
+                  {scoreboard.score}/{scoreboard.wickets}
+                </span>
+                <span className="text-slate-300 text-[11px]">({scoreboard.displayOvers})</span>
+              </Link>
+            )}
             <ConnectionBadge status={connectionStatus} dark compact />
 
             {isAuthenticated ? (
@@ -401,23 +417,22 @@ export default function AppShell({ children }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-navy text-slate-300 mt-14 border-t border-navy-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-5 space-y-3">
+      <footer className="bg-navy text-slate-300 mt-10 border-t border-navy-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-5 space-y-2.5">
             <div className="flex items-center gap-2.5">
-              <BrandMark size={30} />
-              <span className="font-display font-extrabold text-xl tracking-wide text-white uppercase">
+              <BrandMark size={28} />
+              <span className="font-display font-extrabold text-lg tracking-wide text-white uppercase">
                 Krik<span className="text-gold">buzz</span> Live
               </span>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              Every ball, every battle, every prediction. A real-time T20 match centre combining
-              native WebSocket streaming, competitive over predictions, moderated fan chat, and
-              grounded AI match intelligence.
+            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+              Interactive live T20 arena with native WebSocket streaming, over predictions,
+              AI-moderated chat, and grounded match intelligence.
             </p>
-            <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[11px] text-slate-300">
-              <Radio className="w-3 h-3 text-gold" aria-hidden="true" />
-              All matches displayed are simulated T20 fixtures for live demonstration.
+            <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
+              <Radio className="w-3 h-3 text-gold shrink-0" aria-hidden="true" />
+              Simulated T20 matches for live demonstration · No real-money wagering
             </p>
           </div>
 

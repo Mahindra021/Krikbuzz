@@ -1,5 +1,5 @@
 import { useEffect, useCallback } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import toast, { Toaster } from 'react-hot-toast';
 import AppShell from './components/layout/AppShell.jsx';
@@ -13,6 +13,14 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import { logout } from './features/auth/authSlice.js';
 import { useMatchStream } from './hooks/useMatchStream.js';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
 
 function ProtectedRoute({ children, requireAdmin = false }) {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
@@ -47,14 +55,23 @@ export default function App() {
 
   return (
     <AppShell>
+      <ScrollToTop />
       <Toaster
         position="top-right"
         toastOptions={{
           duration: 3500,
           style: {
             fontSize: '13px',
-            borderRadius: '6px',
-            border: '1px solid #E2E8E5',
+            borderRadius: '10px',
+            background: '#101D2E',
+            color: '#FFFFFF',
+            border: '1px solid #24364E',
+          },
+          success: {
+            iconTheme: { primary: '#087F5B', secondary: '#FFFFFF' },
+          },
+          error: {
+            iconTheme: { primary: '#DC3545', secondary: '#FFFFFF' },
           },
         }}
       />
