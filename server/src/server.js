@@ -7,7 +7,7 @@ import { matchSimulator } from './simulator/matchSimulator.js';
 import { commentaryQueue } from './services/ai/commentaryQueue.js';
 import { getAIStatus } from './services/ai/aiProvider.js';
 
-function listenOnPort(server, port) {
+function listenOnPort(server, port, host = '0.0.0.0') {
   return new Promise((resolve, reject) => {
     const onError = (err) => {
       server.off('listening', onListening);
@@ -19,7 +19,7 @@ function listenOnPort(server, port) {
     };
     server.once('error', onError);
     server.once('listening', onListening);
-    server.listen(port);
+    server.listen(port, host);
   });
 }
 
@@ -67,7 +67,7 @@ async function start() {
   };
 
   try {
-    await listenOnPort(server, env.port);
+    await listenOnPort(server, env.port, '0.0.0.0');
   } catch (err) {
     wsHub.close();
     await disconnectDatabase();
@@ -93,7 +93,7 @@ async function start() {
 
   const aiStatus = getAIStatus();
   console.log(
-    `[krikbuzz] Server listening at http://localhost:${env.port} (ws://localhost:${env.port}/ws)`,
+    `[krikbuzz] Server listening on port ${env.port} (HTTP + WebSocket /ws)`,
   );
   console.log(
     `[krikbuzz] env=${env.nodeEnv} db=${dbStatus.state} simulator=${env.simulatorEnabled ? `${env.simulatorIntervalMs}ms` : 'off'} ai=${aiStatus.provider}(${aiStatus.mode})`,

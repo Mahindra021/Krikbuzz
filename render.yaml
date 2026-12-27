@@ -3,12 +3,14 @@ services:
     name: krikbuzz-live
     env: node
     plan: starter
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "20"
       - key: SIMULATOR_ENABLED
         value: "true"
       - key: SIMULATOR_INTERVAL_MS
@@ -17,6 +19,8 @@ services:
         value: gemini
       - key: GEMINI_MODEL
         value: gemini-2.0-flash
+      - key: CLIENT_ORIGIN
+        sync: false
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

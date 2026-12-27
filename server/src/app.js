@@ -29,13 +29,14 @@ export function createApp({ routeRegistrar } = {}) {
 
   const allowedOrigins = env.clientOrigin
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || !env.isProduction || allowedOrigins.includes(origin)) {
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
+        if (!origin || !env.isProduction || allowedOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
         return callback(null, false);

@@ -22,13 +22,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never cache authentication or mutation endpoints.
-  if (url.pathname.startsWith('/api/auth') || url.pathname.startsWith('/ws')) {
-    return;
-  }
-
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(fetch(request));
+  // Only cache same-origin static shell assets; never cache auth, WS, or API calls.
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/ws')
+  ) {
     return;
   }
 

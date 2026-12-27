@@ -71,12 +71,26 @@ export function useMatchStream(matchId = 'demo', { onRefreshNeeded } = {}) {
       }
     };
 
+    const resolveWsBaseUrl = () => {
+      const configured = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/+$/, '');
+      if (configured) {
+        const wsOrigin = configured.replace(/^http/, 'ws');
+        return wsOrigin.endsWith('/ws') ? wsOrigin : `${wsOrigin}/ws`;
+      }
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+      if (apiBase && /^https?:\/\//i.test(apiBase)) {
+        const origin = apiBase.replace(/\/api$/, '').replace(/^http/, 'ws');
+        return `${origin}/ws`;
+      }
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${window.location.host}/ws`;
+    };
+
     const connect = () => {
       if (disposed) return;
 
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const since = lastSeqRef.current > 0 ? `&since=${lastSeqRef.current}` : '';
-      const wsUrl = `${protocol}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}${since}`;
+      const wsUrl = `${resolveWsBaseUrl()}?matchId=${encodeURIComponent(matchId)}${since}`;
 
       dispatch(setConnectionStatus(wasDisconnected ? 'reconnecting' : 'connecting'));
 
